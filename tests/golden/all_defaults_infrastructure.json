@@ -1,0 +1,16 @@
+{
+  "fabric": {
+    "blackbox": {
+      "name": "single switch"
+    }
+  },
+  "host": {
+    "count": 2,
+    "generic": {
+      "custom_bandwidth_gbps": 900,
+      "name": "generic",
+      "npu_count": 1
+    },
+    "use_npu_interconnect": false
+  }
+}

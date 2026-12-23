@@ -1,0 +1,17 @@
+.dev-link-active
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+docker/result/*
+*.egg-info/
+dist/
+build/
+
+# uv lockfile — plugin is a library, not an app; sibling-path resolution
+# via [tool.uv.sources] is non-portable. Re-enable committing once fabricgym
+# is published to a registry and the override is dropped.
+uv.lock
+.coverage

@@ -1,0 +1,49 @@
+# Shared job setup: uv, the pinned just, and the synced virtual environment. Every workflow job calls this instead of
+# repeating the steps. Mirrors core's .github/actions/setup.
+name: Plugin setup
+description: uv, the pinned just, and uv sync.
+
+inputs:
+  python-version:
+    description: Python for uv to use. Empty keeps the repository's .python-version.
+    default: ""
+  sync-args:
+    description: Arguments to `uv sync`.
+    default: ""
+  # just is not tracked by Dependabot: bump both lines together by hand,
+  # with core's .github/actions/setup.
+  just-version:
+    description: just release to install
+    default: "1.58.0"
+  just-sha256:
+    description: sha256 of just-<version>-x86_64-unknown-linux-musl.tar.gz
+    default: "4a5cc2f53e6f0f8c59092a6cc38291eb729d46a7dd95d3ae582008881b84931d"
+
+runs:
+  using: composite
+  steps:
+    # setup-uv's python-version input exports UV_PYTHON for later steps. These
+    # repos commit no uv.lock (otg does), so the cache keys on pyproject.toml too.
+    # setup-uv publishes no moving major tag (`@v10` does not resolve): pin the release.
+    - uses: astral-sh/setup-uv@v10.4.2
+      with:
+        enable-cache: true
+        python-version: ${{ inputs.python-version }}
+        cache-suffix: py${{ inputs.python-version }}
+        cache-dependency-glob: |
+          **/pyproject.toml
+          **/uv.lock
+
+    # A hosted runner needs sudo for /usr/local/bin; a container job runs as root.
+    - name: Install just (pinned, checksum-verified)
+      shell: bash
+      run: |
+        curl -fsSLo "$RUNNER_TEMP/just.tar.gz" \
+          "https://github.com/casey/just/releases/download/${{ inputs.just-version }}/just-${{ inputs.just-version }}-x86_64-unknown-linux-musl.tar.gz"
+        echo "${{ inputs.just-sha256 }}  $RUNNER_TEMP/just.tar.gz" | sha256sum -c -
+        if [ "$(id -u)" = 0 ]; then tar -xzf "$RUNNER_TEMP/just.tar.gz" -C /usr/local/bin just
+        else sudo tar -xzf "$RUNNER_TEMP/just.tar.gz" -C /usr/local/bin just; fi
+        just --version
+
+    - shell: bash
+      run: uv sync ${{ inputs.sync-args }}

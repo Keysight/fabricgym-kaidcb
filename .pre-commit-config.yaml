@@ -1,0 +1,53 @@
+# One-time setup after cloning:
+#     pre-commit install --hook-type pre-commit --hook-type post-commit --hook-type pre-push
+#
+# The dev-link hooks make `git commit` transparent: if pyproject.toml has the
+# dev-link block, the pre-commit hook leaves it out of the commit and the
+# post-commit hook puts it back.
+default_install_hook_types: [pre-commit, post-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: dev-link-swap-out
+        name: Swap pyproject out of dev-link mode for this commit
+        entry: python3 scripts/_toggle_source.py pre-commit
+        language: system
+        stages: [pre-commit]
+        pass_filenames: false
+        always_run: true
+
+      - id: dev-link-swap-back
+        name: Restore dev-link mode after commit
+        entry: python3 scripts/_toggle_source.py post-commit
+        language: system
+        stages: [post-commit]
+        pass_filenames: false
+        always_run: true
+
+      # Matches `just typecheck`. Whole-package, not just changed files:
+      # a type error usually shows up somewhere other than the file that
+      # caused it, so pass_filenames stays false.
+      - id: mypy
+        name: mypy
+        entry: .venv/bin/mypy fabricgym_kaidcb scripts
+        language: system
+        stages: [pre-commit]
+        pass_filenames: false
+        always_run: true
+
+      # Pre-push gate: the unit/integration suite with skips forbidden and no
+      # coverage (coverage stays in `just test` and CI).
+      - id: tests
+        name: tests
+        entry: bash -c 'FABRICGYM_TEST_FORBID_SKIPS=1 .venv/bin/pytest tests/ -x -q --no-header --tb=short --no-cov'
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format

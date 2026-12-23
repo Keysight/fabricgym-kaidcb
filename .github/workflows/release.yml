@@ -1,0 +1,113 @@
+# Build a release from a vX.Y.Z tag and publish it to PyPI.
+#
+# =========================================================================
+# NOT YET ENABLED. The publish job is skipped until a maintainer:
+#   1. adds a pending trusted publisher on PyPI for project fabricgym-kaidcb: owner
+#      Keysight, repository fabricgym-kaidcb, workflow release.yml, environment pypi;
+#   2. creates a GitHub environment named `pypi` (Settings > Environments),
+#      ideally with required reviewers so a tag alone cannot publish;
+#   3. sets the repository variable PYPI_PUBLISH_ENABLED to `true`
+#      (Settings > Secrets and variables > Actions > Variables).
+# Until then a tag still runs the build job and keeps the distributions as
+# a workflow artifact.
+# =========================================================================
+#
+# The smoke test installs the wheel into an empty environment, so FabricGym
+# itself resolves from PyPI: release core first, then this plugin.
+# Lint, types and tests run in ci.yml on every push to main.
+#
+# Trusted publishing: PyPI accepts a short-lived OIDC token minted for this
+# workflow and environment. No API token is stored anywhere.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build and smoke-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # setup-uv publishes no moving major tag: pin the release, as ci.yml does.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+
+      # The version lives only in pyproject.toml; the tag must name it.
+      - name: Tag matches the project version
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match pyproject.toml version $version (expected v$version)"
+            exit 1
+          fi
+
+      - name: Released pin form
+        run: |
+          if grep -q '^fabricgym = { path = ' pyproject.toml; then
+            echo "::error::pyproject.toml is in dev-link form" >&2
+            exit 1
+          fi
+
+      - run: uv build
+
+      # The README is the PyPI project page: refuse metadata PyPI would reject.
+      - run: uvx twine check --strict dist/*
+
+      # The wheel installs on its own, with FabricGym from PyPI, and every
+      # entry point it registers with FabricGym loads.
+      - name: Smoke-test the wheel
+        run: |
+          uv venv "$RUNNER_TEMP/smoke"
+          uv pip install --python "$RUNNER_TEMP/smoke/bin/python" dist/*.whl
+          "$RUNNER_TEMP/smoke/bin/python" - <<'EOF'
+          from importlib.metadata import distribution
+
+          eps = [e for e in distribution("fabricgym-kaidcb").entry_points if e.group.startswith("fabricgym.")]
+          assert eps, "the wheel registers no fabricgym entry point"
+          for ep in eps:
+              ep.load()
+              print(f"loaded {ep.group}: {ep.name}")
+          EOF
+          # FabricGym's own --version lists every installed plugin with its version.
+          "$RUNNER_TEMP/smoke/bin/fabricgym" --version | tee "$RUNNER_TEMP/version.txt"
+          grep -q "^  fabricgym-kaidcb " "$RUNNER_TEMP/version.txt"
+          # Users install the DSE packages beside the plugin: it must import without them.
+          "$RUNNER_TEMP/smoke/bin/python" -c "import importlib.util as u; assert not u.find_spec('keysight_dse_client')"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          retention-days: 90
+
+  publish:
+    name: publish to PyPI
+    needs: build
+    # Inert until the steps at the top of this file are done.
+    if: vars.PYPI_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/fabricgym-kaidcb/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      # The PyPA action's documented ref for the current major is release/v1.
+      - uses: pypa/gh-action-pypi-publish@release/v1

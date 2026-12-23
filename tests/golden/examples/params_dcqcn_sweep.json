@@ -1,0 +1,185 @@
+{
+  "binding": {
+    "custom_binding": {
+      "nic_bindings": [
+        {
+          "associated_physical_bindings": [],
+          "nic_settings": {
+            "congestion_control": {
+              "dcqcn_rate_control": {
+                "additive_rate_increment": 1000,
+                "alpha_factor": 1019,
+                "alpha_interval": 21,
+                "clamp_target_rate": false,
+                "enabled": true,
+                "hyper_rate_increment": 50,
+                "initial_alpha": 1023,
+                "min_rate_limit": 1,
+                "rate_after_first_cnp": 10000,
+                "rate_decrement_coefficient": 11,
+                "rate_decrement_factor": 50.0,
+                "rate_decrement_interval": 21,
+                "rate_increment_byte_counter": 32767,
+                "rate_increment_interval": 32,
+                "rate_increment_threshold": 1,
+                "time_between_cnps": 4
+              },
+              "ecn": {
+                "cnp_dscp": 48,
+                "data_ecn_bits": "ECN_ECT1"
+              },
+              "pfc": {
+                "enabled": true,
+                "priorities": [
+                  3
+                ]
+              }
+            },
+            "ethernet_mtu": 9000,
+            "ipv4_addressing": {
+              "ip_address": "192.168.3.2",
+              "ip_gateway_address": "192.168.3.1",
+              "ip_prefix": 24
+            },
+            "mac_address": "00:c0:a8:03:02:00",
+            "roce_transport_settings": {
+              "ack_dscp": 3,
+              "data_dscp": 3,
+              "nack_dscp": 3
+            },
+            "vlan": {
+              "enabled": false,
+              "vlan_tags": []
+            }
+          }
+        },
+        {
+          "associated_physical_bindings": [],
+          "nic_settings": {
+            "congestion_control": {
+              "dcqcn_rate_control": {
+                "additive_rate_increment": 1000,
+                "alpha_factor": 1019,
+                "alpha_interval": 21,
+                "clamp_target_rate": false,
+                "enabled": true,
+                "hyper_rate_increment": 50,
+                "initial_alpha": 1023,
+                "min_rate_limit": 1,
+                "rate_after_first_cnp": 10000,
+                "rate_decrement_coefficient": 11,
+                "rate_decrement_factor": 50.0,
+                "rate_decrement_interval": 21,
+                "rate_increment_byte_counter": 32767,
+                "rate_increment_interval": 32,
+                "rate_increment_threshold": 1,
+                "time_between_cnps": 4
+              },
+              "ecn": {
+                "cnp_dscp": 48,
+                "data_ecn_bits": "ECN_ECT1"
+              },
+              "pfc": {
+                "enabled": true,
+                "priorities": [
+                  3
+                ]
+              }
+            },
+            "ethernet_mtu": 9000,
+            "ipv4_addressing": {
+              "ip_address": "192.168.3.3",
+              "ip_gateway_address": "192.168.3.1",
+              "ip_prefix": 24
+            },
+            "mac_address": "00:c0:a8:03:03:00",
+            "roce_transport_settings": {
+              "ack_dscp": 3,
+              "data_dscp": 3,
+              "nack_dscp": 3
+            },
+            "vlan": {
+              "enabled": false,
+              "vlan_tags": []
+            }
+          }
+        }
+      ],
+      "physical_bindings": [
+        {
+          "chassis_location": {
+            "address": "198.51.100.10",
+            "port": "1.1"
+          },
+          "layer1": {
+            "auto_negotiate": false,
+            "ieee_defaults": false,
+            "link_training": false,
+            "speed_mode": "MODE_100GE_PAM4_106G_KP4_FEC"
+          },
+          "platform": "PLATFORM_UNSPECIFIED"
+        },
+        {
+          "chassis_location": {
+            "address": "198.51.100.10",
+            "port": "1.2"
+          },
+          "layer1": {
+            "auto_negotiate": false,
+            "ieee_defaults": false,
+            "link_training": false,
+            "speed_mode": "MODE_100GE_PAM4_106G_KP4_FEC"
+          },
+          "platform": "PLATFORM_UNSPECIFIED"
+        }
+      ],
+      "process_groups": [],
+      "rank_bindings": []
+    },
+    "infra_annotations": [],
+    "platform_regions": []
+  },
+  "kccb": {
+    "benchmark": {
+      "collective_algorithm": {
+        "system": "ALGO_ALL_TO_ALL_PARALLEL"
+      },
+      "datasize": {
+        "end": "2147483648",
+        "start": "134217728",
+        "step": 2
+      },
+      "iteration_append_delay": 10,
+      "iterations": 5
+    }
+  },
+  "platform": "PLATFORM_KEYS_HW",
+  "rocev2": {
+    "ack_request_interval": 32,
+    "qp_negotiation": "METHOD_AUTOMATIC",
+    "qps_per_rankpair": 1,
+    "rdma_message_size": 131072,
+    "retx_retry_interval_ms": 1,
+    "support_rx_reordering": false,
+    "tcp_store_host": "",
+    "tcp_store_port": 0,
+    "verb": "VERB_WRITE"
+  },
+  "tags": [
+    "fabricgym",
+    "dcqcn-sweep",
+    "rdma_message_size:131072",
+    "qps_per_rankpair:1",
+    "pfc:True",
+    "pfc_priority:3",
+    "dcqcn:True",
+    "dcqcn_rate_increment_interval:32",
+    "dcqcn_additive_increase:1000",
+    "dcqcn_hyper_increase:50",
+    "uuid:00000000-0000-4000-8000-000000000001"
+  ],
+  "workspace": {
+    "name": "collective",
+    "tags": []
+  }
+}

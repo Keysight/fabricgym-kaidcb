@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://fabricgym.example/schemas/bound_topology.json
+file_kind: bound_topology
+name: flat-1h-kaidcb
+template: flat
+params:
+  switches: 1
+  hosts_per_switch: 1
+platform: nic-host
+nodes:
+- name: switch1
+  role: leaf
+  tier: 0
+  profile: netshoot-router
+  kind: linux
+  nos_version: latest
+  interfaces:
+  - { name: eth1, port_index: 1, peer: host1, peer_port: eth1 }
+  - { name: eth2, port_index: 2, peer: host1, peer_port: eth2 }
+  - { name: eth3, port_index: 3, peer: host1, peer_port: eth3 }
+  - { name: eth4, port_index: 4, peer: host1, peer_port: eth4 }
+  global_config:
+  - sysctl -w net.ipv4.ip_forward=1
+  interface_config:
+    eth1:
+    - ip addr add {ip}/{prefix_len} dev eth1
+    eth2:
+    - ip addr add {ip}/{prefix_len} dev eth2
+    eth3:
+    - ip addr add {ip}/{prefix_len} dev eth3
+    eth4:
+    - ip addr add {ip}/{prefix_len} dev eth4
+  defaults:
+    mtu: 1500
+- name: host1
+  role: host
+  tier: -1
+  group: switch1
+  profile: netshoot-host
+  kind: linux
+  nos_version: latest
+  control_address: 192.0.2.10
+  interfaces:
+  - { name: port1, port_index: 1, peer: switch1, peer_port: eth1 }
+  - { name: port2, port_index: 2, peer: switch1, peer_port: eth2 }
+  - { name: port3, port_index: 3, peer: switch1, peer_port: eth3 }
+  - { name: port4, port_index: 4, peer: switch1, peer_port: eth4 }
+  defaults:
+    mtu: 1500
+links:
+- { src_node: switch1, src_port: eth1, dst_node: host1, dst_port: port1 }
+- { src_node: switch1, src_port: eth2, dst_node: host1, dst_port: port2 }
+- { src_node: switch1, src_port: eth3, dst_node: host1, dst_port: port3 }
+- { src_node: switch1, src_port: eth4, dst_node: host1, dst_port: port4 }

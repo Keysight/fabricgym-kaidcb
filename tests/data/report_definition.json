@@ -1,0 +1,1203 @@
+{
+  "criteria": [
+    {
+      "bound": ">= 3",
+      "id": "min_message_sizes",
+      "per_run": true,
+      "statement": "the sweep covers at least 3 message sizes",
+      "value": {
+        "agg": "count",
+        "binding": "keysight.kaidcb.sweep_summary",
+        "column": "message_size_mb",
+        "type": "FromSource"
+      }
+    },
+    {
+      "bound": ">= 5",
+      "id": "min_repetitions",
+      "per_run": true,
+      "statement": "every message size was repeated at least 5 times",
+      "value": {
+        "agg": "min",
+        "binding": "keysight.kaidcb.sweep_summary",
+        "column": "iteration_count",
+        "type": "FromSource"
+      }
+    },
+    {
+      "bound": "> 0.0",
+      "id": "jct_positive",
+      "per_run": true,
+      "statement": "every message size completed with a positive job completion time",
+      "value": {
+        "agg": "min",
+        "binding": "keysight.kaidcb.sweep_summary",
+        "column": "jct_mean",
+        "type": "FromSource"
+      }
+    },
+    {
+      "bound": "< 10.0",
+      "id": "cv_within_bound",
+      "per_run": true,
+      "statement": "job completion time varies by under 10% across iterations",
+      "value": {
+        "agg": "max",
+        "binding": "keysight.kaidcb.sweep_summary",
+        "column": "jct_cv_pct",
+        "type": "FromSource"
+      }
+    },
+    {
+      "bound": "> 0.0",
+      "id": "bandwidth_measurable",
+      "per_run": true,
+      "statement": "every message size reports a measurable effective bandwidth",
+      "value": {
+        "agg": "min",
+        "binding": "keysight.kaidcb.sweep_summary",
+        "column": "effective_bandwidth_gbps",
+        "type": "FromSource"
+      }
+    }
+  ],
+  "id": "keysight.kaidcb.collective_sweep",
+  "prose": "",
+  "requirements": [
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "report",
+      "statement": "source 'keysight.kaidcb.sweep_summary' is available"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "report",
+      "statement": "the run's manifest carries a metrics block"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "report",
+      "statement": "the run's metrics.type is 'sweep'"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "report",
+      "statement": "the run declares the dimension it swept"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "report",
+      "statement": "a lossless run carries diagnostic telemetry"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.sweep_summary' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [
+        "avg_busbw_gbyte_s",
+        "data_size_label",
+        "ecn_ce_rx",
+        "endpoint_count",
+        "frames_retx",
+        "iteration_count",
+        "jct_mean",
+        "pfc_rx",
+        "protocol_overhead",
+        "total_data_gb",
+        "total_payload_gb"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.sweep_summary' has column(s) ['avg_busbw_gbyte_s', 'data_size_label', 'ecn_ce_rx', 'endpoint_count', 'frames_retx', 'iteration_count', 'jct_mean', 'pfc_rx', 'protocol_overhead', 'total_data_gb', 'total_payload_gb']"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.iteration_samples' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [
+        "aggregate_bandwidth_gbps",
+        "data_size_label",
+        "start_time_in_size_ms"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.iteration_samples' has column(s) ['aggregate_bandwidth_gbps', 'data_size_label', 'start_time_in_size_ms']"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [
+        "aggregate_bandwidth_gbps"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.iteration_samples' has a value in column(s) ['aggregate_bandwidth_gbps']"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.iteration_samples' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [
+        "bandwidth_utilization_pct",
+        "data_size_label",
+        "start_time_in_size_ms"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.iteration_samples' has column(s) ['bandwidth_utilization_pct', 'data_size_label', 'start_time_in_size_ms']"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [
+        "bandwidth_utilization_pct"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.iteration_samples' has a value in column(s) ['bandwidth_utilization_pct']"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.sweep_summary' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [
+        "fabric",
+        "fct_max_min_ratio",
+        "message_size_mb"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.sweep_summary' has column(s) ['fabric', 'fct_max_min_ratio', 'message_size_mb']"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [
+        "fct_max_min_ratio"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.sweep_summary' has a value in column(s) ['fct_max_min_ratio']"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.sweep_summary' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.sweep_summary",
+      "columns": [
+        "data_size_label",
+        "fct_avg",
+        "fct_max",
+        "fct_max_min_ratio",
+        "fct_min",
+        "message_size_mb"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.sweep_summary' has column(s) ['data_size_label', 'fct_avg', 'fct_max', 'fct_max_min_ratio', 'fct_min', 'message_size_mb']"
+    },
+    {
+      "binding": "keysight.kaidcb.fct_samples",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.fct_samples' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.fct_samples",
+      "columns": [
+        "fct_s",
+        "message_size_mb"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.fct_samples' has column(s) ['fct_s', 'message_size_mb']"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.iteration_samples' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [
+        "aggregate_bandwidth_gbps",
+        "data_size_label",
+        "iteration"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.iteration_samples' has column(s) ['aggregate_bandwidth_gbps', 'data_size_label', 'iteration']"
+    },
+    {
+      "binding": "keysight.kaidcb.iteration_samples",
+      "columns": [
+        "aggregate_bandwidth_gbps"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.iteration_samples' has a value in column(s) ['aggregate_bandwidth_gbps']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.per_qp_latency' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "latency_avg_ns",
+        "latency_max_ns",
+        "latency_min_ns"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has column(s) ['latency_avg_ns', 'latency_max_ns', 'latency_min_ns']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "latency_min_ns",
+        "latency_avg_ns",
+        "latency_max_ns"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has a value in column(s) ['latency_min_ns', 'latency_avg_ns', 'latency_max_ns']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "resolution",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "role 'keysight.kaidcb.per_qp_latency' conforms to its schema"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.per_qp_latency' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "destination_rank",
+        "latency_avg_ns",
+        "latency_max_ns",
+        "latency_min_ns",
+        "source_rank"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has column(s) ['destination_rank', 'latency_avg_ns', 'latency_max_ns', 'latency_min_ns', 'source_rank']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "latency_min_ns"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has a value in column(s) ['latency_min_ns']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "resolution",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "role 'keysight.kaidcb.per_qp_latency' conforms to its schema"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.per_qp_latency' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "destination_rank",
+        "latency_avg_ns",
+        "latency_max_ns",
+        "latency_min_ns",
+        "source_rank"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has column(s) ['destination_rank', 'latency_avg_ns', 'latency_max_ns', 'latency_min_ns', 'source_rank']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "latency_avg_ns"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has a value in column(s) ['latency_avg_ns']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "resolution",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "role 'keysight.kaidcb.per_qp_latency' conforms to its schema"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'keysight.kaidcb.per_qp_latency' is available"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "destination_rank",
+        "latency_avg_ns",
+        "latency_max_ns",
+        "latency_min_ns",
+        "source_rank"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has column(s) ['destination_rank', 'latency_avg_ns', 'latency_max_ns', 'latency_min_ns', 'source_rank']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [
+        "latency_max_ns"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'keysight.kaidcb.per_qp_latency' has a value in column(s) ['latency_max_ns']"
+    },
+    {
+      "binding": "keysight.kaidcb.per_qp_latency",
+      "columns": [],
+      "kind": "resolution",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "role 'keysight.kaidcb.per_qp_latency' conforms to its schema"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "any",
+      "scope": "section",
+      "statement": "fabric has at least 2 switch tiers"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "fabric has at least 2 switch tiers"
+    },
+    {
+      "binding": "fabricgym.interface_rates",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'fabricgym.interface_rates' is available"
+    },
+    {
+      "binding": "fabricgym.interface_rates",
+      "columns": [
+        "rate_gbps",
+        "role",
+        "timestamp_dt"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.interface_rates' has column(s) ['rate_gbps', 'role', 'timestamp_dt']"
+    },
+    {
+      "binding": "fabricgym.interface_rates",
+      "columns": [
+        "rate_gbps"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.interface_rates' has a value in column(s) ['rate_gbps']"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "fabric has at least 2 switch tiers"
+    },
+    {
+      "binding": "fabricgym.pfc_totals",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'fabricgym.pfc_totals' is available"
+    },
+    {
+      "binding": "fabricgym.pfc_totals",
+      "columns": [
+        "pause_frames",
+        "priority",
+        "tier"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.pfc_totals' has column(s) ['pause_frames', 'priority', 'tier']"
+    },
+    {
+      "binding": "fabricgym.pfc_totals",
+      "columns": [
+        "pause_frames"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.pfc_totals' has a value in column(s) ['pause_frames']"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "per_run",
+      "statement": "the run carries per-queue buffer telemetry"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "some queue's shared-buffer watermark crossed the congestion noise floor"
+    },
+    {
+      "binding": "fabricgym.queue_watermarks",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'fabricgym.queue_watermarks' is available"
+    },
+    {
+      "binding": "fabricgym.queue_watermarks",
+      "columns": [
+        "queue",
+        "timestamp_dt",
+        "watermark_bytes"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.queue_watermarks' has column(s) ['queue', 'timestamp_dt', 'watermark_bytes']"
+    },
+    {
+      "binding": "fabricgym.queue_watermarks",
+      "columns": [
+        "watermark_bytes"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.queue_watermarks' has a value in column(s) ['watermark_bytes']"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "some queue's whole-queue watermark crossed the congestion noise floor"
+    },
+    {
+      "binding": "fabricgym.queue_total_watermarks",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'fabricgym.queue_total_watermarks' is available"
+    },
+    {
+      "binding": "fabricgym.queue_total_watermarks",
+      "columns": [
+        "queue",
+        "timestamp_dt",
+        "watermark_bytes"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.queue_total_watermarks' has column(s) ['queue', 'timestamp_dt', 'watermark_bytes']"
+    },
+    {
+      "binding": "fabricgym.queue_total_watermarks",
+      "columns": [
+        "watermark_bytes"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.queue_total_watermarks' has a value in column(s) ['watermark_bytes']"
+    },
+    {
+      "binding": null,
+      "columns": [],
+      "kind": "run",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "some queue's current occupancy crossed the congestion noise floor"
+    },
+    {
+      "binding": "fabricgym.queue_occupancy",
+      "columns": [],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "source 'fabricgym.queue_occupancy' is available"
+    },
+    {
+      "binding": "fabricgym.queue_occupancy",
+      "columns": [
+        "occupancy_bytes",
+        "queue",
+        "timestamp_dt"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.queue_occupancy' has column(s) ['occupancy_bytes', 'queue', 'timestamp_dt']"
+    },
+    {
+      "binding": "fabricgym.queue_occupancy",
+      "columns": [
+        "occupancy_bytes"
+      ],
+      "kind": "source",
+      "quantifier": "all",
+      "scope": "chart",
+      "statement": "'fabricgym.queue_occupancy' has a value in column(s) ['occupancy_bytes']"
+    }
+  ],
+  "sections": [
+    {
+      "charts": [
+        {
+          "heading": "Summary Table",
+          "id": "summary_table",
+          "spec": {
+            "columns": [
+              {
+                "col": "endpoint_count",
+                "format": ".0f",
+                "label": "Endpoints"
+              },
+              {
+                "col": "data_size_label",
+                "format": null,
+                "label": "Message Size"
+              },
+              {
+                "col": "total_payload_gb",
+                "format": ".2f",
+                "label": "Total Payload (GB)"
+              },
+              {
+                "col": "protocol_overhead",
+                "format": ".4f",
+                "label": "Protocol Overhead (H)"
+              },
+              {
+                "col": "total_data_gb",
+                "format": ".2f",
+                "label": "Total Data (GB)"
+              },
+              {
+                "col": "jct_mean",
+                "format": ".4f",
+                "label": "Avg JCT (s)"
+              },
+              {
+                "col": "avg_busbw_gbyte_s",
+                "format": ".2f",
+                "label": "Avg Bus BW (GB/s)"
+              },
+              {
+                "col": "pfc_rx",
+                "format": ".0f",
+                "label": "PFC Rx"
+              },
+              {
+                "col": "ecn_ce_rx",
+                "format": ".0f",
+                "label": "ECN CE Rx"
+              },
+              {
+                "col": "frames_retx",
+                "format": ".0f",
+                "label": "Frames ReTx"
+              },
+              {
+                "col": "iteration_count",
+                "format": ".0f",
+                "label": "Iterations"
+              }
+            ],
+            "highlights": [],
+            "kind": "table",
+            "role": null,
+            "source": "keysight.kaidcb.sweep_summary",
+            "source_key": null,
+            "threshold_styling": null,
+            "title": "Summary Table",
+            "where": null
+          },
+          "what": "Per-message-size summary of throughput, congestion signals, and reliability.",
+          "why": "The primary at-a-glance comparison of fabric behavior across the size sweep."
+        },
+        {
+          "heading": "Effective Bandwidth",
+          "id": "bandwidth_trend",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": "data_size_label",
+            "fill_zero": false,
+            "hline": null,
+            "kind": "line",
+            "markers": false,
+            "rangeslider": false,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "keysight.kaidcb.iteration_samples",
+            "source_key": null,
+            "title": "Effective Bandwidth",
+            "where": null,
+            "x": "start_time_in_size_ms",
+            "x_axis": "Elapsed Time (ms)",
+            "x_format": "plain",
+            "y": "aggregate_bandwidth_gbps",
+            "y_axis": "Effective Bandwidth (Gbps)",
+            "y_ceil_step": null,
+            "y_floor": null
+          },
+          "what": "Aggregate Effective Bandwidth — the total data rate the fabric carried, summed across all host endpoints — over elapsed run time, one line per message size. The primary comparison metric; each size's line shares a common time axis starting at zero.",
+          "why": "Unlike raw link speeds, Effective Bandwidth accounts for all real-world factors: protocol overhead, congestion, load balancing efficiency, and synchronization delays — comparable against the fabric's aggregate link capacity."
+        },
+        {
+          "heading": "Bandwidth Utilization",
+          "id": "utilization_trend",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": "data_size_label",
+            "fill_zero": false,
+            "hline": null,
+            "kind": "line",
+            "markers": false,
+            "rangeslider": false,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "keysight.kaidcb.iteration_samples",
+            "source_key": null,
+            "title": "Bandwidth Utilization",
+            "where": null,
+            "x": "start_time_in_size_ms",
+            "x_axis": "Elapsed Time (ms)",
+            "x_format": "plain",
+            "y": "bandwidth_utilization_pct",
+            "y_axis": "Utilization (%)",
+            "y_ceil_step": null,
+            "y_floor": null
+          },
+          "what": "Effective Bandwidth as a percentage of the fabric's theoretical maximum, over elapsed run time — one line per message size, each sharing a common time axis starting at zero.",
+          "why": "Normalizes throughput against link speed so fabrics of different capacities compare directly; above 80% is a well-utilized run, below 50% a troubled one."
+        },
+        {
+          "heading": "Flow Completion Time Max / Min Ratio",
+          "id": "fct_max_min_ratio",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": "fabric",
+            "fill_zero": false,
+            "hline": 1.0,
+            "kind": "line",
+            "markers": true,
+            "rangeslider": false,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "keysight.kaidcb.sweep_summary",
+            "source_key": null,
+            "title": "Flow Completion Time Max / Min Ratio",
+            "where": null,
+            "x": "message_size_mb",
+            "x_axis": "Message Size",
+            "x_format": "msg_size",
+            "y": "fct_max_min_ratio",
+            "y_axis": "max(FCT) / min(FCT)",
+            "y_ceil_step": 1.0,
+            "y_floor": 1.0
+          },
+          "what": "The ratio of the slowest to the fastest flow completion time within each message size — a direct diagnostic of flow-level fairness.",
+          "why": "A collective operation completes at the speed of its slowest flow, so this disparity bounds collective efficiency regardless of aggregate throughput."
+        },
+        {
+          "heading": "FCT Min / Avg / Max per Message Size",
+          "id": "fct_consistency_table",
+          "spec": {
+            "columns": [
+              {
+                "col": "data_size_label",
+                "format": null,
+                "label": "Message Size"
+              },
+              {
+                "col": "fct_min",
+                "format": ".6f",
+                "label": "Min FCT (s)"
+              },
+              {
+                "col": "fct_avg",
+                "format": ".6f",
+                "label": "Avg FCT (s)"
+              },
+              {
+                "col": "fct_max",
+                "format": ".6f",
+                "label": "Max FCT (s)"
+              },
+              {
+                "col": "fct_max_min_ratio",
+                "format": ".4f",
+                "label": "Max/Min"
+              }
+            ],
+            "detail": {
+              "color_by": null,
+              "columns": [
+                "fct_s"
+              ],
+              "kind": "cdf",
+              "percentiles": [
+                50.0,
+                99.0,
+                99.9
+              ],
+              "role": null,
+              "source": "keysight.kaidcb.fct_samples",
+              "source_key": null,
+              "stat_markers": true,
+              "title": "FCT Distribution",
+              "where": null,
+              "x_axis": "FCT (seconds)",
+              "x_format": "plain",
+              "x_scale": "linear"
+            },
+            "detail_filter_column": "message_size_mb",
+            "kind": "expandable_table",
+            "role": null,
+            "row_key_column": "message_size_mb",
+            "source": "keysight.kaidcb.sweep_summary",
+            "source_key": null,
+            "title": "FCT Min / Avg / Max per Message Size",
+            "where": null
+          },
+          "what": "Min, average, and max FCT per message size; expand a row to see that size's full FCT distribution.",
+          "why": "Values near 1.0 indicate no stragglers; the per-size distribution shows the shape behind the summary statistics."
+        }
+      ],
+      "collapsible": false,
+      "key": "performance_trends",
+      "per_fabric": false,
+      "title": "Primary Performance Trends"
+    },
+    {
+      "charts": [
+        {
+          "heading": "Effective Bandwidth per Message Size",
+          "id": "eff_bw_per_size",
+          "spec": {
+            "barmode": "group",
+            "color_by": "data_size_label",
+            "default_single_series": true,
+            "kind": "bar",
+            "rangeslider": true,
+            "role": null,
+            "source": "keysight.kaidcb.iteration_samples",
+            "source_key": null,
+            "title": "Effective Bandwidth per Message Size",
+            "where": null,
+            "x": "iteration",
+            "x_axis": "Iteration",
+            "y": "aggregate_bandwidth_gbps",
+            "y_axis": "Effective Bandwidth (Gbps)"
+          },
+          "what": "Per-iteration Effective Bandwidth, one bar per iteration, over the whole run. Opens on one message size — single-click a legend entry to switch sizes, Ctrl/Cmd-click to add another. Use the range slider to zoom into the warm-up or steady-state region.",
+          "why": "Direct comparison of throughput across all tested sizes in a single view."
+        }
+      ],
+      "collapsible": true,
+      "key": "bandwidth_diagnostics",
+      "per_fabric": true,
+      "title": "Effective Bandwidth Diagnostics"
+    },
+    {
+      "charts": [
+        {
+          "heading": "Packet Latency CDF (Per QP)",
+          "id": "packet_latency_cdf",
+          "spec": {
+            "color_by": null,
+            "columns": [
+              "latency_min_ns",
+              "latency_avg_ns",
+              "latency_max_ns"
+            ],
+            "kind": "cdf",
+            "percentiles": [],
+            "role": "keysight.kaidcb.per_qp_latency",
+            "source": null,
+            "source_key": null,
+            "stat_markers": false,
+            "title": "Packet Latency CDF (Per QP)",
+            "where": null,
+            "x_axis": "Latency",
+            "x_format": "duration_ns",
+            "x_scale": "log"
+          },
+          "what": "ECDF of per-QP minimum, average, and maximum latency across all QPs.",
+          "why": "Multi-modal distributions reveal distinct path classes (intra-leaf vs cross-spine) and the latency cost of topology locality."
+        },
+        {
+          "heading": "Packet Latency Heatmap — Min",
+          "id": "packet_latency_heatmap_min",
+          "spec": {
+            "agg": "min",
+            "col": "destination_rank",
+            "colorscale": "Viridis",
+            "kind": "heatmap",
+            "role": "keysight.kaidcb.per_qp_latency",
+            "row": "source_rank",
+            "source": null,
+            "source_key": null,
+            "title": "Packet Latency Heatmap — Min",
+            "value": "latency_min_ns",
+            "value_format": "duration_ns",
+            "value_label": "Min latency",
+            "value_range_columns": [
+              "latency_min_ns",
+              "latency_avg_ns",
+              "latency_max_ns"
+            ],
+            "where": null
+          },
+          "what": "Minimum packet latency keyed by (source rank, destination rank).",
+          "why": "Best-case path latency; shared color scale makes Min/Avg/Max directly comparable."
+        },
+        {
+          "heading": "Packet Latency Heatmap — Avg",
+          "id": "packet_latency_heatmap_avg",
+          "spec": {
+            "agg": "mean",
+            "col": "destination_rank",
+            "colorscale": "Viridis",
+            "kind": "heatmap",
+            "role": "keysight.kaidcb.per_qp_latency",
+            "row": "source_rank",
+            "source": null,
+            "source_key": null,
+            "title": "Packet Latency Heatmap — Avg",
+            "value": "latency_avg_ns",
+            "value_format": "duration_ns",
+            "value_label": "Avg latency",
+            "value_range_columns": [
+              "latency_min_ns",
+              "latency_avg_ns",
+              "latency_max_ns"
+            ],
+            "where": null
+          },
+          "what": "Average packet latency keyed by (source rank, destination rank).",
+          "why": "Localizes high-latency endpoint pairs to specific links or paths."
+        },
+        {
+          "heading": "Packet Latency Heatmap — Max",
+          "id": "packet_latency_heatmap_max",
+          "spec": {
+            "agg": "max",
+            "col": "destination_rank",
+            "colorscale": "Viridis",
+            "kind": "heatmap",
+            "role": "keysight.kaidcb.per_qp_latency",
+            "row": "source_rank",
+            "source": null,
+            "source_key": null,
+            "title": "Packet Latency Heatmap — Max",
+            "value": "latency_max_ns",
+            "value_format": "duration_ns",
+            "value_label": "Max latency",
+            "value_range_columns": [
+              "latency_min_ns",
+              "latency_avg_ns",
+              "latency_max_ns"
+            ],
+            "where": null
+          },
+          "what": "Worst-case packet latency keyed by (source rank, destination rank).",
+          "why": "Tail latency per pair; shared color scale makes Min/Avg/Max directly comparable."
+        }
+      ],
+      "collapsible": true,
+      "key": "latency_diagnostics",
+      "per_fabric": true,
+      "title": "Packet Latency & Flow Diagnostics"
+    },
+    {
+      "charts": [
+        {
+          "heading": "Aggregate Fabric Uplink Utilization",
+          "id": "uplink_utilization",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": null,
+            "fill_zero": true,
+            "hline": null,
+            "kind": "line",
+            "markers": false,
+            "rangeslider": true,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "fabricgym.interface_rates",
+            "source_key": null,
+            "title": "Aggregate Fabric Uplink Utilization",
+            "where": {
+              "role": "uplink"
+            },
+            "x": "timestamp_dt",
+            "x_axis": "Time",
+            "x_format": "plain",
+            "y": "rate_gbps",
+            "y_axis": "Aggregate Uplink Rate (Gbps)",
+            "y_ceil_step": null,
+            "y_floor": null
+          },
+          "what": "Bytes Transmitted across all Ingress Switch Uplink ports to higher tiers in the fabric.",
+          "why": "Shows the load actually spreading across the fabric's uplinks, corroborating endpoint-reported bandwidth with switch-side counters."
+        },
+        {
+          "heading": "PFC Pause Frames by Tier",
+          "id": "pfc_statistics",
+          "spec": {
+            "barmode": "stack",
+            "color_by": "priority",
+            "default_single_series": false,
+            "kind": "bar",
+            "rangeslider": false,
+            "role": null,
+            "source": "fabricgym.pfc_totals",
+            "source_key": null,
+            "title": "PFC Pause Frames by Tier",
+            "where": null,
+            "x": "tier",
+            "x_axis": "Tier",
+            "y": "pause_frames",
+            "y_axis": "Pause Frames"
+          },
+          "what": "Total PFC Pause Frames triggered at the ingress tier vs. the higher tier(s).",
+          "why": "Pause frames are the fabric's backpressure signal: zero pause activity at full load demonstrates congestion-free operation, while pauses concentrated at one tier localize the bottleneck."
+        }
+      ],
+      "collapsible": true,
+      "key": "fabric_health",
+      "per_fabric": true,
+      "title": "Fabric Health Diagnostics"
+    },
+    {
+      "charts": [
+        {
+          "heading": "Buffer Occupancy (Shared Watermark)",
+          "id": "buffer_watermarks",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": "queue",
+            "fill_zero": false,
+            "hline": null,
+            "kind": "line",
+            "markers": false,
+            "rangeslider": true,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "fabricgym.queue_watermarks",
+            "source_key": null,
+            "title": "Buffer Occupancy (Shared Watermark)",
+            "where": null,
+            "x": "timestamp_dt",
+            "x_axis": "Time",
+            "x_format": "plain",
+            "y": "watermark_bytes",
+            "y_axis": "Shared Watermark (bytes)",
+            "y_ceil_step": null,
+            "y_floor": null
+          },
+          "what": "Per-queue peak shared-buffer occupancy over time at each fabric tier.",
+          "why": "Queue watermarks quantify the headroom that remained — how close the fabric came to packet loss or PFC backpressure at peak load."
+        },
+        {
+          "heading": "Buffer Occupancy (Queue Watermark)",
+          "id": "buffer_total_watermarks",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": "queue",
+            "fill_zero": false,
+            "hline": null,
+            "kind": "line",
+            "markers": false,
+            "rangeslider": true,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "fabricgym.queue_total_watermarks",
+            "source_key": null,
+            "title": "Buffer Occupancy (Queue Watermark)",
+            "where": null,
+            "x": "timestamp_dt",
+            "x_axis": "Time",
+            "x_format": "plain",
+            "y": "watermark_bytes",
+            "y_axis": "Queue Watermark (bytes)",
+            "y_ceil_step": null,
+            "y_floor": null
+          },
+          "what": "Per-queue peak occupancy over time at each fabric tier, counting the queue's reserved buffer as well as its shared buffer.",
+          "why": "On a switch that has no shared-buffer watermark, this is the peak that shows how close a queue came to dropping or pausing."
+        },
+        {
+          "heading": "Buffer Occupancy (Current)",
+          "id": "buffer_current_occupancy",
+          "spec": {
+            "ci_lower": null,
+            "ci_upper": null,
+            "color_by": "queue",
+            "fill_zero": false,
+            "hline": null,
+            "kind": "line",
+            "markers": false,
+            "rangeslider": true,
+            "role": null,
+            "shade_column": null,
+            "shade_label": "",
+            "source": "fabricgym.queue_occupancy",
+            "source_key": null,
+            "title": "Buffer Occupancy (Current)",
+            "where": null,
+            "x": "timestamp_dt",
+            "x_axis": "Time",
+            "x_format": "plain",
+            "y": "occupancy_bytes",
+            "y_axis": "Current Occupancy (bytes)",
+            "y_ceil_step": null,
+            "y_floor": null
+          },
+          "what": "Per-queue buffer occupancy at each poll, at each fabric tier. Each point is a snapshot, so a burst between polls does not show.",
+          "why": "Shows whether queues stayed occupied across the run rather than only at their worst moment, which is all a watermark records."
+        }
+      ],
+      "collapsible": true,
+      "key": "buffer_occupancy",
+      "per_fabric": true,
+      "title": "Buffer Occupancy Analysis"
+    }
+  ],
+  "title": "Collective Communication Message-Size Sweep"
+}

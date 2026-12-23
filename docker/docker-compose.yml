@@ -1,0 +1,36 @@
+# KAI DCBuilder DSE controller container.
+# The runner (keysight_dse_client) calls DSE directly over gRPC — no sidecar
+# pytest container is required.  Pull/registry coordinates depend on
+# Keysight's distribution and are operator-supplied via .env or env vars.
+services:
+  dse:
+    container_name: dse
+    image: ${DSE_IMAGE:-keysight_dse_server:2.2.5-6}
+    volumes:
+      - ./keysight_dse:/var/lib/dse
+    command:
+      - --db_name
+      - dse_db
+      - --server_name
+      - dse
+      - --user_name
+      - fabricgym
+      - --accept_eula
+      - --license_servers
+      - ${DSE_LICENSE_SERVER:-license.example.com}
+      - DfePlugin
+      - --setting
+      - iteration_pulse=True
+    ports:
+      - "443:443"
+      - "50001:50001"
+      - "49999:49999"
+    environment:
+      - TRIAL_TIMEOUT=${DSE_TRIAL_TIMEOUT:-300}
+
+# IPv6 enabled so DSE can SSH to v6-only chassis mgmt FQDNs (e.g. AresONE
+# AAAA-only management). Bridge driver NAT66s from the container's ULA
+# prefix to the host's real v6 — no upstream v6 delegation required.
+networks:
+  default:
+    enable_ipv6: true

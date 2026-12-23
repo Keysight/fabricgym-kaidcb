@@ -1,0 +1,15 @@
+# Coverage for the wheel-free CI job (test:no-dse): the Keysight DSE wheels
+# are absent there, so the modules that import them (directly or through
+# another) cannot load and are left out. The full job measures everything.
+[run]
+branch = True
+omit =
+    */fabricgym_kaidcb/_aliases.py
+    */fabricgym_kaidcb/_dse.py
+    */fabricgym_kaidcb/_helpers.py
+    */fabricgym_kaidcb/_params.py
+    */fabricgym_kaidcb/_runner.py
+    */fabricgym_kaidcb/_session.py
+    */fabricgym_kaidcb/_topology.py
+    */fabricgym_kaidcb/_trial.py
+    */fabricgym_kaidcb/_validation.py

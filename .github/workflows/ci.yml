@@ -1,0 +1,77 @@
+# CI for fabricgym-kaidcb. The full unit suite needs the Keysight DSE packages,
+# which Keysight provides separately and this repository does not hold, so here
+# test:no-dse is the suite: it proves the plugin installs, registers and reports
+# without them, and that only the tests needing them skip.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Any skip fails the job: see tests/_skip_gate.py.
+  FABRICGYM_TEST_FORBID_SKIPS: "1"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Guard against committing pyproject.toml in dev-link mode.
+  check-dev-state:
+    name: check-dev-state
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          if grep -q '^fabricgym = { path = ' pyproject.toml; then
+            echo "ERROR: pyproject.toml is in dev-link mode (fabricgym resolves from sibling path)." >&2
+            echo "Fix: run 'just unlink' before pushing." >&2
+            exit 1
+          fi
+          echo "dev-state OK — pyproject.toml is in committed form"
+
+  static:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "lint:ruff", recipe: "lint" }
+          - { name: "lint:format", recipe: "fmt-check" }
+          - { name: "type-check:mypy", recipe: "typecheck" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          python-version: "3.13"
+      - run: just ${{ matrix.recipe }}
+
+  # Users install without the DSE wheels: prove the plugin imports, registers
+  # and reports without them, and that only the tests needing them skip.
+  test-no-dse:
+    name: test:no-dse (py${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    env:
+      # Allows the "needs the Keysight DSE wheels" skip, and no other.
+      KAIDCB_DSE_ABSENT_OK: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv run --no-sync python -c "import importlib.util as u; assert not any(u.find_spec(m) for m in ('keysight_dse_client', 'keysight_dse_models', 'keysight_chakra'))"
+      - run: just test-no-dse
